@@ -1,8 +1,11 @@
-import { createContext, useContext } from "react";
+import { createContext, memo, useContext } from "react";
 
 const TaskListContext = createContext();
 
 export default function TaskList({ children }) {
+  console.log("-- Call [TaskList] Component");
+  console.log("-- Rendered [TaskList] Component");
+
   const contextValue = { componentName: "TaskList" };
   return (
     <TaskListContext.Provider value={contextValue}>
@@ -11,7 +14,10 @@ export default function TaskList({ children }) {
   );
 }
 
-function TaskHeader({ onCheckboxClick }) {
+TaskList.TaskHeader = memo(function TaskHeader({ onCheckboxClick }) {
+  console.log("---- Call [TaskHeader] Component");
+  console.log("---- Rendered [TaskHeader] Component");
+
   const context = useContext(TaskListContext);
   if (!context) {
     throw new Error("TaskHeader 컴포넌트는 TaskList 내부에 위치해야 합니다.");
@@ -24,9 +30,12 @@ function TaskHeader({ onCheckboxClick }) {
       <span className="priority">Priority</span>
     </li>
   );
-}
+});
 
 function TaskItem({ done, id, task, dueDate, priority, onCheckboxClick }) {
+  console.log("---- Call [TaskItem] Component");
+  console.log("---- Rendered [TaskItem] Component");
+
   const context = useContext(TaskListContext);
   if (!context) {
     throw new Error("TaskItem 컴포넌트는 TaskList 내부에 위치해야 합니다.");
@@ -53,6 +62,4 @@ function TaskItem({ done, id, task, dueDate, priority, onCheckboxClick }) {
     </li>
   );
 }
-
-TaskList.TaskHeader = TaskHeader;
 TaskList.TaskItem = TaskItem;

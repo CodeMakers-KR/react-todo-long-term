@@ -1,7 +1,9 @@
-import { memo, useRef, useState } from "react";
+import { memo, useCallback, useRef, useState } from "react";
 import Alert from "./modal/Modal";
+import { addTask } from "../http/taskHttp";
+import { actionType } from "../reducers/TaskReducers";
 
-export default memo(function TaskAppender({ onButtonClick }) {
+export default memo(function TaskAppender({ todoDispatcher }) {
   console.log("-- Call [TaskAppender] Component");
   console.log("-- Rendered [TaskAppender] Component");
 
@@ -30,12 +32,33 @@ export default memo(function TaskAppender({ onButtonClick }) {
       alertRef.current.open();
       return;
     }
-    onButtonClick(
+    addNewTodoHandler(
       taskRef.current.value,
       dueDateRef.current.value,
       priorityRef.current.value
     );
   };
+
+  const addNewTodoHandler = useCallback(
+    (task, dueDate, priority) => {
+      const addFetch = async (fnCallback) => {
+        try {
+          const json = await addTask({ task, dueDate, priority });
+          fnCallback(json.body.taskId);
+        } catch (e) {
+          alert(e.message || "task 등록 실패");
+        }
+      };
+
+      addFetch((taskId) => {
+        todoDispatcher({
+          type: actionType.add,
+          payload: { taskId, task, dueDate, priority },
+        });
+      });
+    },
+    [todoDispatcher]
+  );
 
   return (
     <>

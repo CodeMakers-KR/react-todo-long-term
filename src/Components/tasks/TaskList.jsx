@@ -7,10 +7,10 @@ import {
   useRef,
   useState,
 } from "react";
-import Confirm from "./modal/Confirm";
-import Alert from "./modal/Modal";
+import Confirm from "../modal/Confirm";
+import Alert from "../modal/Modal";
 import { useDispatch, useSelector } from "react-redux";
-import { taskThunks } from "../stores/redux/slice/taskSlice";
+import { taskThunks } from "../../stores/redux/slice/taskSlice";
 
 const TaskListContext = createContext();
 

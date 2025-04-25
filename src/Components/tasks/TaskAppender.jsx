@@ -1,7 +1,7 @@
 import { memo, useRef, useState } from "react";
-import Alert from "./modal/Modal";
+import Alert from "../modal/Modal";
 import { useDispatch } from "react-redux";
-import { taskThunks } from "../stores/redux/slice/taskSlice";
+import { taskThunks } from "../../stores/redux/slice/taskSlice";
 
 export default memo(function TaskAppender() {
   const taskRef = useRef();

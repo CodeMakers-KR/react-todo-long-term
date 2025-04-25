@@ -1,12 +1,7 @@
-import TaskMain from "./Components/TaskMain";
-import ToolkitProvider from "./stores/redux/ToolkitStore";
+import RouterAppProiver from "./routers/RouterAppProvider";
 
 function App() {
-  return (
-    <ToolkitProvider>
-      <TaskMain />
-    </ToolkitProvider>
-  );
+  return <RouterAppProiver />;
 }
 
 export default App;

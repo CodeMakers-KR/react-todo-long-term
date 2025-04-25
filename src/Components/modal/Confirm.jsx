@@ -1,15 +1,30 @@
+import { useImperativeHandle, useRef } from "react";
+
 export default function Confirm({
   ref,
   children,
   okHandler = () => {},
   cancelHandler,
 }) {
+  const confirmRef = useRef();
+
+  useImperativeHandle(ref, () => {
+    return {
+      open() {
+        confirmRef.current.showModal();
+      },
+      close() {
+        confirmRef.current.close();
+      },
+    };
+  });
+
   const onClickCloseButton = () => {
     ref.current.close();
   };
 
   return (
-    <dialog className="modal" ref={ref}>
+    <dialog className="modal" ref={confirmRef}>
       <div className="modal-body">
         {children}
         <section className="modal-button-group">

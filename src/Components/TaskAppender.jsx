@@ -12,19 +12,19 @@ export default function TaskAppender({ onButtonClick }) {
   const onButtonClickHandler = () => {
     if (!taskRef.current.value) {
       setModalMessage("Task를 입력하새요.");
-      alertRef.current.showModal();
+      alertRef.current.open();
       return;
     }
 
     if (!dueDateRef.current.value) {
       setModalMessage("Due Date를 입력하세요.");
-      alertRef.current.showModal();
+      alertRef.current.open();
       return;
     }
 
     if (!priorityRef.current.value) {
       setModalMessage("Priority를 선택하세요.");
-      alertRef.current.showModal();
+      alertRef.current.open();
       return;
     }
     onButtonClick(

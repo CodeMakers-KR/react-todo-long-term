@@ -56,7 +56,7 @@ function App() {
     setAllDoneConfirmMessage(
       `${todoId} task를 완료할까요? 이 작업은 되돌릴 수 없습니다.`
     );
-    doneConfirmRef.current.showModal();
+    doneConfirmRef.current.open();
     doneConfirmRef.todoId = todoId;
   };
 
@@ -81,7 +81,7 @@ function App() {
     if (event.currentTarget.checked && processingTodoLength === 0) {
       setAlertMessage("완료할 Task가 없습니다.");
       event.currentTarget.checked = false;
-      alertRef.current.showModal();
+      alertRef.current.open();
       return;
     }
 
@@ -91,7 +91,7 @@ function App() {
         "모든 task를 완료할까요? 이 작업은 되돌릴 수 없습니다."
       );
 
-      allDoneConfirmRef.current.showModal();
+      allDoneConfirmRef.current.open();
     }
   };
 

@@ -11,6 +11,7 @@ import Confirm from "../modal/Confirm";
 import Alert from "../modal/Modal";
 import { useDispatch, useSelector } from "react-redux";
 import { taskThunks } from "../../stores/redux/slice/taskSlice";
+import { Link } from "react-router-dom";
 
 const TaskListContext = createContext();
 
@@ -163,7 +164,7 @@ function TaskItem({ done, id, task, dueDate, priority, onCheckboxClick }) {
         disabled={done}
       />
       <label htmlFor={id} className={done ? "done-todo" : undefined}>
-        {task}
+        <Link to={`/todo/${id}`}>{task}</Link>
       </label>
       <span className={`due-date ${done ? "done-todo" : undefined}`}>
         {dueDate}

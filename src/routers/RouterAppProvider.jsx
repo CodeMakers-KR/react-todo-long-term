@@ -3,6 +3,8 @@ import Main from "../Components/main/Main";
 import TaskMain from "../Components/tasks/TaskMain";
 import MainLayout from "../Components/layout/MainLayout";
 import NotFound from "../Components/layout/NotFound";
+import TaskItem from "../Components/tasks/TaskDetail";
+import TaskLayout from "../Components/tasks/TaskLayout";
 
 export default function RouterAppProiver() {
   const routers = createBrowserRouter([
@@ -12,7 +14,17 @@ export default function RouterAppProiver() {
       errorElement: <NotFound />,
       children: [
         { path: "", element: <Main /> },
-        { path: "todo", element: <TaskMain /> },
+        {
+          path: "todo",
+          element: <TaskLayout />,
+          children: [
+            { path: "", element: <TaskMain /> },
+            {
+              path: ":id",
+              element: <TaskItem />,
+            },
+          ],
+        },
       ],
     },
   ]);

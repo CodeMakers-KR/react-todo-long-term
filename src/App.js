@@ -1,4 +1,4 @@
-import { useReducer, useRef, useState } from "react";
+import { useCallback, useReducer, useRef, useState } from "react";
 import TaskAppender from "./Components/TaskAppender";
 import TaskList from "./Components/TaskList";
 import Confirm from "./Components/modal/Confirm";
@@ -6,6 +6,9 @@ import Alert from "./Components/modal/Modal";
 import taskReducers, { actionType } from "./reducers/TaskReducers";
 
 function App() {
+  console.log("Call [App] Component");
+  console.log("Rendered [App] Component");
+
   const alertRef = useRef();
   const allDoneConfirmRef = useRef();
   const doneConfirmRef = useRef();
@@ -15,12 +18,12 @@ function App() {
 
   const [todoLists, todoDispatcher] = useReducer(taskReducers, []);
 
-  const addNewTodoHandler = (task, dueDate, priority) => {
+  const addNewTodoHandler = useCallback((task, dueDate, priority) => {
     todoDispatcher({
       type: actionType.add,
       payload: { task, dueDate, priority },
     });
-  };
+  }, []);
 
   const doneTodoHandler = (event) => {
     const todoId = event.currentTarget.value;
@@ -39,24 +42,29 @@ function App() {
     doneConfirmRef.current.close();
   };
 
-  const doneAllTodoHandler = (event) => {
-    const processingTodoLength = todoLists.filter((todo) => !todo.done).length;
-    if (event.currentTarget.checked && processingTodoLength === 0) {
-      setAlertMessage("완료할 Task가 없습니다.");
-      event.currentTarget.checked = false;
-      alertRef.current.open();
-      return;
-    }
+  const doneAllTodoHandler = useCallback(
+    (event) => {
+      const processingTodoLength = todoLists.filter(
+        (todo) => !todo.done
+      ).length;
+      if (event.currentTarget.checked && processingTodoLength === 0) {
+        setAlertMessage("완료할 Task가 없습니다.");
+        event.currentTarget.checked = false;
+        alertRef.current.open();
+        return;
+      }
 
-    if (event.currentTarget.checked) {
-      event.currentTarget.checked = false;
-      setAllDoneConfirmMessage(
-        "모든 task를 완료할까요? 이 작업은 되돌릴 수 없습니다."
-      );
+      if (event.currentTarget.checked) {
+        event.currentTarget.checked = false;
+        setAllDoneConfirmMessage(
+          "모든 task를 완료할까요? 이 작업은 되돌릴 수 없습니다."
+        );
 
-      allDoneConfirmRef.current.open();
-    }
-  };
+        allDoneConfirmRef.current.open();
+      }
+    },
+    [todoLists]
+  );
 
   const allDoneOkHandler = () => {
     todoDispatcher({ type: actionType.allDone, payload: {} });

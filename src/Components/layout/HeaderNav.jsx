@@ -1,14 +1,14 @@
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 export default function HeaderNav() {
   return (
     <header>
       <nav className="menu-navigation">
         <ul>
           <li>
-            <Link to="/">Main</Link>
+            <NavLink to="/">Main</NavLink>
           </li>
           <li>
-            <Link to="/todo">Task</Link>
+            <NavLink to="/todo">Task</NavLink>
           </li>
         </ul>
       </nav>

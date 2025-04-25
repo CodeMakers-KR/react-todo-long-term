@@ -1,8 +1,7 @@
-import { memo, useCallback, useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import Alert from "./modal/Modal";
-import { addTask } from "../http/taskHttp";
 import { useDispatch } from "react-redux";
-import { taskActions } from "../stores/redux/ToolkitStore";
+import { taskThunks } from "../stores/redux/slice/taskSlice";
 
 export default memo(function TaskAppender() {
   const taskRef = useRef();
@@ -39,24 +38,9 @@ export default memo(function TaskAppender() {
     );
   };
 
-  const addNewTodoHandler = useCallback(
-    (task, dueDate, priority) => {
-      const addFetch = async (fnCallback) => {
-        try {
-          const json = await addTask({ task, dueDate, priority });
-          fnCallback(json.body.taskId);
-        } catch (e) {
-          alert(e.message || "task 등록 실패");
-        }
-      };
-
-      addFetch((taskId) => {
-        taskDispatcher(taskActions.add({ taskId, task, dueDate, priority }));
-      });
-    },
-    [taskDispatcher]
-  );
-
+  const addNewTodoHandler = (task, dueDate, priority) => {
+    taskDispatcher(taskThunks.add(task, dueDate, priority));
+  };
   return (
     <>
       <footer>

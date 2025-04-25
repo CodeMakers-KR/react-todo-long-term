@@ -8,11 +8,9 @@ import {
   useState,
 } from "react";
 import Confirm from "./modal/Confirm";
-import { allDoneTasks, doneTask, loadTasks } from "../http/taskHttp";
 import Alert from "./modal/Modal";
 import { useDispatch, useSelector } from "react-redux";
-import { useFetch } from "../hooks/useFetch";
-import { taskActions } from "../stores/redux/ToolkitStore";
+import { taskThunks } from "../stores/redux/slice/taskSlice";
 
 const TaskListContext = createContext();
 
@@ -23,14 +21,9 @@ export default function TaskList() {
   // useDispatch: ReduxStore의 Reducer를 반환하는 Hook.
   // useDispatch를 통해 ReduxStore Reducer를 호출할 수 있다.
   const taskDispatcher = useDispatch();
-
-  const { fetchedData, isLoading } = useFetch(todoLists, loadTasks);
-
   useEffect(() => {
-    if (!isLoading) {
-      taskDispatcher(taskActions.init(fetchedData.body));
-    }
-  }, [taskDispatcher, fetchedData, isLoading]);
+    taskDispatcher(taskThunks.load());
+  }, [taskDispatcher]);
 
   const doneConfirmRef = useRef();
 
@@ -46,19 +39,8 @@ export default function TaskList() {
   };
 
   const doneTodoItemHandler = () => {
-    const doneFetch = async (fnCallback) => {
-      try {
-        const json = await doneTask(doneConfirmRef.todoId);
-        fnCallback(json.body.taskId);
-      } catch (e) {
-        alert(e.message || "task 완료 실패");
-      }
-    };
-
-    doneFetch(() => {
-      taskDispatcher(taskActions.done({ id: doneConfirmRef.todoId }));
-      doneConfirmRef.current.close();
-    });
+    taskDispatcher(taskThunks.done(doneConfirmRef.todoId));
+    doneConfirmRef.current.close();
   };
 
   const contextValue = { componentName: "TaskList" };
@@ -68,19 +50,17 @@ export default function TaskList() {
       <>
         <ul className="tasks">
           <TaskList.TaskHeader />
-          {isLoading && <div>Loading...</div>}
-          {!isLoading &&
-            todoLists.map((item) => (
-              <TaskList.TaskItem
-                key={item.id}
-                id={item.id}
-                task={item.task}
-                dueDate={item.dueDate}
-                priority={item.priority}
-                done={item.done}
-                onCheckboxClick={doneTodoHandler}
-              />
-            ))}
+          {todoLists.map((item) => (
+            <TaskList.TaskItem
+              key={item.id}
+              id={item.id}
+              task={item.task}
+              dueDate={item.dueDate}
+              priority={item.priority}
+              done={item.done}
+              onCheckboxClick={doneTodoHandler}
+            />
+          ))}
         </ul>
 
         <Confirm ref={doneConfirmRef} okHandler={doneTodoItemHandler}>
@@ -139,19 +119,8 @@ TaskList.TaskHeader = memo(function TaskHeader() {
   );
 
   const allDoneOkHandler = () => {
-    const allDoneFetch = async (fnCallback) => {
-      try {
-        await allDoneTasks();
-        fnCallback();
-      } catch (e) {
-        alert(e.message || "task 완료 실패");
-      }
-    };
-
-    allDoneFetch(() => {
-      taskDispatcher(taskActions.doneAll());
-      allDoneConfirmRef.current.close();
-    });
+    taskDispatcher(taskThunks.doneAll());
+    allDoneConfirmRef.current.close();
   };
 
   return (

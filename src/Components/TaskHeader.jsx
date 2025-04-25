@@ -1,15 +1,12 @@
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import Confirm from "./modal/Confirm";
+import { TaskContext } from "../Contexts/TaskContext.jsx";
 
-export default function TaskHeader({
-  todoLists,
-  setTodoLists,
-  setAlertMessage,
-  alertRef,
-}) {
+export default function TaskHeader({ setAlertMessage, alertRef }) {
   const allDoneConfirmRef = useRef();
 
   const [allDoneConfirmMessage, setAllDoneConfirmMessage] = useState();
+  const { todoLists, allDone } = useContext(TaskContext);
 
   const doneAllTodoHandler = (event) => {
     const processingTodoLength = todoLists.filter((todo) => !todo.done).length;
@@ -31,16 +28,7 @@ export default function TaskHeader({
   };
 
   const allDoneOkHandler = () => {
-    setTodoLists((prevTodoList) => {
-      const newTodoList = [...prevTodoList];
-
-      newTodoList.map((todo) => {
-        todo.done = true;
-        return todo;
-      });
-      return newTodoList;
-    });
-
+    allDone();
     allDoneConfirmRef.current.close();
   };
 

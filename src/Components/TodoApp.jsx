@@ -1,9 +1,9 @@
-import { useState } from "react";
 import TaskList from "./TaskList";
 import TaskAppender from "./TaskAppender";
+import TaskContextProvider from "../Contexts/TaskContext.jsx";
 
 export default function TodoApp() {
-  const [todoLists, setTodoLists] = useState([
+  const initialTasks = [
     {
       id: "item1",
       task: "React Component Master",
@@ -25,15 +25,15 @@ export default function TodoApp() {
       priority: 1,
       done: false,
     },
-  ]);
+  ];
 
   return (
-    <>
+    <TaskContextProvider initialState={initialTasks}>
       <div className="wrapper">
         <header>React Todo</header>
-        <TaskList todoLists={todoLists} setTodoLists={setTodoLists} />
-        <TaskAppender setTodoLists={setTodoLists} />
+        <TaskList />
+        <TaskAppender />
       </div>
-    </>
+    </TaskContextProvider>
   );
 }

@@ -1,15 +1,18 @@
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import TaskHeader from "./TaskHeader";
 import TaskItem from "./TaskItem";
 import Confirm from "./modal/Confirm";
 import Alert from "./modal/Modal";
+import { TaskContext } from "../Contexts/TaskContext.jsx";
 
-export default function TaskList({ todoLists, setTodoLists }) {
+export default function TaskList() {
   const doneConfirmRef = useRef();
   const alertRef = useRef();
 
   const [alertMessage, setAlertMessage] = useState();
   const [doneConfirmMessage, setDoneConfirmMessage] = useState();
+
+  const { todoLists, done } = useContext(TaskContext);
 
   const doneTodoHandler = (event) => {
     const todoId = event.currentTarget.value;
@@ -21,30 +24,14 @@ export default function TaskList({ todoLists, setTodoLists }) {
   };
 
   const doneTodoItemHandler = () => {
-    setTodoLists((prevTodoList) => {
-      const newTodoList = [...prevTodoList];
-
-      newTodoList.map((todo) => {
-        if (todo.id === doneConfirmRef.todoId) {
-          todo.done = true;
-        }
-        return todo;
-      });
-      return newTodoList;
-    });
-
+    done(doneConfirmRef.todoId);
     doneConfirmRef.current.close();
   };
 
   return (
     <>
       <ul className="tasks">
-        <TaskHeader
-          todoLists={todoLists}
-          setTodoLists={setTodoLists}
-          setAlertMessage={setAlertMessage}
-          alertRef={alertRef}
-        />
+        <TaskHeader setAlertMessage={setAlertMessage} alertRef={alertRef} />
         {todoLists.map((item) => (
           <TaskItem
             key={item.id}

@@ -1,12 +1,14 @@
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import Alert from "./modal/Modal";
+import { TaskContext } from "../Contexts/TaskContext.jsx";
 
-export default function TaskAppender({ setTodoLists }) {
+export default function TaskAppender() {
   const taskRef = useRef();
   const dueDateRef = useRef();
   const priorityRef = useRef();
   const alertRef = useRef();
 
+  const { add } = useContext(TaskContext);
   const [modalMessage, setModalMessage] = useState();
 
   const onButtonClickHandler = () => {
@@ -27,25 +29,11 @@ export default function TaskAppender({ setTodoLists }) {
       alertRef.current.open();
       return;
     }
-    addNewTodoHandler(
+    add(
       taskRef.current.value,
       dueDateRef.current.value,
       priorityRef.current.value
     );
-  };
-
-  const addNewTodoHandler = (task, dueDate, priority) => {
-    setTodoLists((prevTodoList) => {
-      const newTodoList = [...prevTodoList];
-      newTodoList.push({
-        id: "item" + (prevTodoList.length + 1),
-        task,
-        dueDate,
-        priority,
-        done: false,
-      });
-      return newTodoList;
-    });
   };
 
   return (

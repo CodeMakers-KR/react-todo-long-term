@@ -18,6 +18,11 @@ function App() {
 
   const [todoLists, todoDispatcher] = useReducer(taskReducers, []);
 
+  const taskCount = {
+    done: todoLists.filter((item) => item.done).length,
+    process: todoLists.filter((item) => !item.done).length,
+  };
+
   const addNewTodoHandler = useCallback((task, dueDate, priority) => {
     todoDispatcher({
       type: actionType.add,
@@ -76,7 +81,10 @@ function App() {
       <div className="wrapper">
         <header>React Todo</header>
         <TaskList>
-          <TaskList.TaskHeader onCheckboxClick={doneAllTodoHandler} />
+          <TaskList.TaskHeader
+            taskCount={taskCount}
+            onCheckboxClick={doneAllTodoHandler}
+          />
           {todoLists.map((item) => (
             <TaskList.TaskItem
               key={item.id}

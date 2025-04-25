@@ -14,7 +14,7 @@ export default function TaskList({ children }) {
   );
 }
 
-TaskList.TaskHeader = memo(function TaskHeader({ onCheckboxClick }) {
+TaskList.TaskHeader = memo(function TaskHeader({ taskCount, onCheckboxClick }) {
   console.log("---- Call [TaskHeader] Component");
   console.log("---- Rendered [TaskHeader] Component");
 
@@ -23,12 +23,18 @@ TaskList.TaskHeader = memo(function TaskHeader({ onCheckboxClick }) {
     throw new Error("TaskHeader 컴포넌트는 TaskList 내부에 위치해야 합니다.");
   }
   return (
-    <li className="tasks-header">
-      <input id="checkall" type="checkbox" onChange={onCheckboxClick} />
-      <label>Task</label>
-      <span className="due-date">Due date</span>
-      <span className="priority">Priority</span>
-    </li>
+    <>
+      <li className="tasks-counter">
+        <div>진행중: {taskCount.process}</div>
+        <div>완료: {taskCount.done}</div>
+      </li>
+      <li className="tasks-header">
+        <input id="checkall" type="checkbox" onChange={onCheckboxClick} />
+        <label>Task</label>
+        <span className="due-date">Due date</span>
+        <span className="priority">Priority</span>
+      </li>
+    </>
   );
 });
 

@@ -1,16 +1,16 @@
 import { memo, useCallback, useRef, useState } from "react";
 import Alert from "./modal/Modal";
 import { addTask } from "../http/taskHttp";
-import { actionType } from "../reducers/TaskReducers";
+import { useDispatch } from "react-redux";
+import { reduxActions } from "../stores/redux/ReduxStore";
 
-export default memo(function TaskAppender({ todoDispatcher }) {
-  console.log("-- Call [TaskAppender] Component");
-  console.log("-- Rendered [TaskAppender] Component");
-
+export default memo(function TaskAppender() {
   const taskRef = useRef();
   const dueDateRef = useRef();
   const priorityRef = useRef();
   const alertRef = useRef();
+
+  const taskDispatcher = useDispatch();
 
   const [modalMessage, setModalMessage] = useState();
 
@@ -51,13 +51,13 @@ export default memo(function TaskAppender({ todoDispatcher }) {
       };
 
       addFetch((taskId) => {
-        todoDispatcher({
-          type: actionType.add,
+        taskDispatcher({
+          type: reduxActions.add,
           payload: { taskId, task, dueDate, priority },
         });
       });
     },
-    [todoDispatcher]
+    [taskDispatcher]
   );
 
   return (

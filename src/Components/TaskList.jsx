@@ -3,19 +3,35 @@ import {
   memo,
   useCallback,
   useContext,
+  useEffect,
   useRef,
   useState,
 } from "react";
 import Confirm from "./modal/Confirm";
-import { allDoneTasks, doneTask } from "../http/taskHttp";
-import { actionType } from "../reducers/TaskReducers";
+import { allDoneTasks, doneTask, loadTasks } from "../http/taskHttp";
 import Alert from "./modal/Modal";
+import { useDispatch, useSelector } from "react-redux";
+import { useFetch } from "../hooks/useFetch";
+import { reduxActions } from "../stores/redux/ReduxStore";
 
 const TaskListContext = createContext();
 
-export default function TaskList({ todoLists, todoDispatcher, isLoading }) {
-  console.log("-- Call [TaskList] Component");
-  console.log("-- Rendered [TaskList] Component");
+export default function TaskList() {
+  // useSelector: ReduxStore의 state를 반환하는 Hook.
+  const todoLists = useSelector((state) => state.task);
+
+  // useDispatch: ReduxStore의 Reducer를 반환하는 Hook.
+  // useDispatch를 통해 ReduxStore Reducer를 호출할 수 있다.
+  const taskDispatcher = useDispatch();
+
+  const { fetchedData, isLoading } = useFetch(todoLists, loadTasks);
+
+  useEffect(() => {
+    if (!isLoading) {
+      // todoDispatcher({ type: actionType.init, payload: fetchedData.body });
+      taskDispatcher({ type: reduxActions.init, payload: fetchedData.body });
+    }
+  }, [taskDispatcher, fetchedData, isLoading]);
 
   const doneConfirmRef = useRef();
 
@@ -41,8 +57,8 @@ export default function TaskList({ todoLists, todoDispatcher, isLoading }) {
     };
 
     doneFetch(() => {
-      todoDispatcher({
-        type: actionType.done,
+      taskDispatcher({
+        type: reduxActions.done,
         payload: { id: doneConfirmRef.todoId },
       });
       doneConfirmRef.current.close();
@@ -55,10 +71,7 @@ export default function TaskList({ todoLists, todoDispatcher, isLoading }) {
     <TaskListContext.Provider value={contextValue}>
       <>
         <ul className="tasks">
-          <TaskList.TaskHeader
-            todoLists={todoLists}
-            todoDispatcher={todoDispatcher}
-          />
+          <TaskList.TaskHeader />
           {isLoading && <div>Loading...</div>}
           {!isLoading &&
             todoLists.map((item) => (
@@ -82,14 +95,18 @@ export default function TaskList({ todoLists, todoDispatcher, isLoading }) {
   );
 }
 
-TaskList.TaskHeader = memo(function TaskHeader({ todoLists, todoDispatcher }) {
-  console.log("---- Call [TaskHeader] Component");
-  console.log("---- Rendered [TaskHeader] Component");
-
+TaskList.TaskHeader = memo(function TaskHeader() {
   const context = useContext(TaskListContext);
   if (!context) {
     throw new Error("TaskHeader 컴포넌트는 TaskList 내부에 위치해야 합니다.");
   }
+
+  // useSelector: ReduxStore의 state를 반환하는 Hook.
+  const todoLists = useSelector((state) => state.task);
+
+  // useDispatch: ReduxStore의 Reducer를 반환하는 Hook.
+  // useDispatch를 통해 ReduxStore Reducer를 호출할 수 있다.
+  const taskDispatcher = useDispatch();
 
   const alertRef = useRef();
   const allDoneConfirmRef = useRef();
@@ -136,7 +153,7 @@ TaskList.TaskHeader = memo(function TaskHeader({ todoLists, todoDispatcher }) {
     };
 
     allDoneFetch(() => {
-      todoDispatcher({ type: actionType.allDone, payload: {} });
+      taskDispatcher({ type: reduxActions.doneAll, payload: {} });
       allDoneConfirmRef.current.close();
     });
   };
@@ -166,9 +183,6 @@ TaskList.TaskHeader = memo(function TaskHeader({ todoLists, todoDispatcher }) {
 });
 
 function TaskItem({ done, id, task, dueDate, priority, onCheckboxClick }) {
-  console.log("---- Call [TaskItem] Component");
-  console.log("---- Rendered [TaskItem] Component");
-
   const context = useContext(TaskListContext);
   if (!context) {
     throw new Error("TaskItem 컴포넌트는 TaskList 내부에 위치해야 합니다.");

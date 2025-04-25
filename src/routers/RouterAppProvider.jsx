@@ -13,12 +13,12 @@ export default function RouterAppProiver() {
       element: <MainLayout />,
       errorElement: <NotFound />,
       children: [
-        { path: "", element: <Main /> },
+        { index: true, element: <Main /> },
         {
           path: "todo",
           element: <TaskLayout />,
           children: [
-            { path: "", element: <TaskMain /> },
+            { index: true, element: <TaskMain /> },
             {
               path: ":id",
               element: <TaskItem />,

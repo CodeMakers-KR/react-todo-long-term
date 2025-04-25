@@ -1,11 +1,11 @@
 import TaskMain from "./Components/TaskMain";
-import ReduxProvider from "./stores/redux/ReduxStore";
+import ToolkitProvider from "./stores/redux/ToolkitStore";
 
 function App() {
   return (
-    <ReduxProvider>
+    <ToolkitProvider>
       <TaskMain />
-    </ReduxProvider>
+    </ToolkitProvider>
   );
 }
 

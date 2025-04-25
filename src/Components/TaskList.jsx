@@ -12,7 +12,7 @@ import { allDoneTasks, doneTask, loadTasks } from "../http/taskHttp";
 import Alert from "./modal/Modal";
 import { useDispatch, useSelector } from "react-redux";
 import { useFetch } from "../hooks/useFetch";
-import { reduxActions } from "../stores/redux/ReduxStore";
+import { taskActions } from "../stores/redux/ToolkitStore";
 
 const TaskListContext = createContext();
 
@@ -28,8 +28,7 @@ export default function TaskList() {
 
   useEffect(() => {
     if (!isLoading) {
-      // todoDispatcher({ type: actionType.init, payload: fetchedData.body });
-      taskDispatcher({ type: reduxActions.init, payload: fetchedData.body });
+      taskDispatcher(taskActions.init(fetchedData.body));
     }
   }, [taskDispatcher, fetchedData, isLoading]);
 
@@ -57,10 +56,7 @@ export default function TaskList() {
     };
 
     doneFetch(() => {
-      taskDispatcher({
-        type: reduxActions.done,
-        payload: { id: doneConfirmRef.todoId },
-      });
+      taskDispatcher(taskActions.done({ id: doneConfirmRef.todoId }));
       doneConfirmRef.current.close();
     });
   };
@@ -153,7 +149,7 @@ TaskList.TaskHeader = memo(function TaskHeader() {
     };
 
     allDoneFetch(() => {
-      taskDispatcher({ type: reduxActions.doneAll, payload: {} });
+      taskDispatcher(taskActions.doneAll());
       allDoneConfirmRef.current.close();
     });
   };

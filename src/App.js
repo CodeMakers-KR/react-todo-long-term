@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { useReducer, useRef, useState } from "react";
 import TaskAppender from "./Components/TaskAppender";
 import TaskList from "./Components/TaskList";
 import Confirm from "./Components/modal/Confirm";
 import Alert from "./Components/modal/Modal";
+import taskReducers, { actionType } from "./reducers/TaskReducers";
 
 function App() {
   const alertRef = useRef();
@@ -11,41 +12,13 @@ function App() {
 
   const [allDoneConfirmMessage, setAllDoneConfirmMessage] = useState();
   const [alertMessage, setAlertMessage] = useState();
-  const [todoLists, setTodoList] = useState([
-    {
-      id: "item1",
-      task: "React Component Master",
-      dueDate: "2025-12-31",
-      priority: 1,
-      done: true,
-    },
-    {
-      id: "item2",
-      task: "React Props Master",
-      dueDate: "2025-10-11",
-      priority: 1,
-      done: true,
-    },
-    {
-      id: "item3",
-      task: "React States Master",
-      dueDate: "2025-09-07",
-      priority: 1,
-      done: false,
-    },
-  ]);
+
+  const [todoLists, todoDispatcher] = useReducer(taskReducers, []);
 
   const addNewTodoHandler = (task, dueDate, priority) => {
-    setTodoList((prevTodoList) => {
-      const newTodoList = [...prevTodoList];
-      newTodoList.push({
-        id: "item" + (prevTodoList.length + 1),
-        task,
-        dueDate,
-        priority,
-        done: false,
-      });
-      return newTodoList;
+    todoDispatcher({
+      type: actionType.add,
+      payload: { task, dueDate, priority },
     });
   };
 
@@ -59,18 +32,10 @@ function App() {
   };
 
   const doneTodoItemHandler = () => {
-    setTodoList((prevTodoList) => {
-      const newTodoList = [...prevTodoList];
-
-      newTodoList.map((todo) => {
-        if (todo.id === doneConfirmRef.todoId) {
-          todo.done = true;
-        }
-        return todo;
-      });
-      return newTodoList;
+    todoDispatcher({
+      type: actionType.done,
+      payload: { id: doneConfirmRef.todoId },
     });
-
     doneConfirmRef.current.close();
   };
 
@@ -94,16 +59,7 @@ function App() {
   };
 
   const allDoneOkHandler = () => {
-    setTodoList((prevTodoList) => {
-      const newTodoList = [...prevTodoList];
-
-      newTodoList.map((todo) => {
-        todo.done = true;
-        return todo;
-      });
-      return newTodoList;
-    });
-
+    todoDispatcher({ type: actionType.allDone, payload: {} });
     allDoneConfirmRef.current.close();
   };
 

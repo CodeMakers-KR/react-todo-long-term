@@ -1,23 +1,38 @@
-import logo from './logo.svg';
-import './App.css';
-
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div class="wrapper">
+      <header>React Todo</header>
+      <ul class="tasks">
+        <li class="tasks-header">
+          <input id="checkall" type="checkbox" />
+          <label>Task</label>
+          <span class="due-date">Due date</span>
+          <span class="priority">Priority</span>
+        </li>
+        <li class="task-item">
+          <input id="todo_1" type="checkbox" />
+          <label for="todo_1">React Component 마스터</label>
+          <span class="due-date">2025-12-31</span>
+          <span class="priority">1</span>
+        </li>
+        <li class="task-item">
+          <input id="todo_2" type="checkbox" />
+          <label for="todo_2">React Component 마스터</label>
+          <span class="due-date">2025-12-31</span>
+          <span class="priority">1</span>
+        </li>
+      </ul>
+      <footer>
+        <input type="text" placeholder="Task" />
+        <input type="date" />
+        <select>
+          <option>우선순위</option>
+          <option value="1">높음</option>
+          <option value="2">보통</option>
+          <option value="3">낮음</option>
+        </select>
+        <button type="button">Save</button>
+      </footer>
     </div>
   );
 }

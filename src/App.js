@@ -11,6 +11,8 @@ import TaskList from "./Components/TaskList";
 import Confirm from "./Components/modal/Confirm";
 import Alert from "./Components/modal/Modal";
 import taskReducers, { actionType } from "./reducers/TaskReducers";
+import { addTask, allDoneTasks, doneTask, loadTasks } from "./http/taskHttp";
+import { useFetch } from "./hooks/useFetch";
 
 function App() {
   console.log("Call [App] Component");
@@ -25,19 +27,29 @@ function App() {
 
   const [todoLists, todoDispatcher] = useReducer(taskReducers, []);
 
-  const [isLoading, setIsLoading] = useState(true);
-  const taskFetch = async () => {
-    setIsLoading(true);
-
-    const response = await fetch("http://localhost:8888/api/v1/task");
-    const json = await response.json();
-    setIsLoading(false);
-    todoDispatcher({ type: actionType.init, payload: json.body });
-  };
+  const { fetchedData, isLoading } = useFetch(todoLists, loadTasks);
 
   useEffect(() => {
-    taskFetch();
-  }, []);
+    if (!isLoading) {
+      todoDispatcher({ type: actionType.init, payload: fetchedData.body });
+    }
+  }, [fetchedData, isLoading]);
+
+  // const [isLoading, setIsLoading] = useState(true);
+  // const taskFetch = async () => {
+  //   setIsLoading(true);
+  //   try {
+  //     const json = await loadTasks();
+  //     todoDispatcher({ type: actionType.init, payload: json.body });
+  //   } catch (e) {
+  //     alert(e.message || "데이터 조회 실패");
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
+  // useEffect(() => {
+  //   taskFetch();
+  // }, []);
 
   const taskCount = useMemo(() => {
     return {
@@ -48,22 +60,11 @@ function App() {
 
   const addNewTodoHandler = useCallback((task, dueDate, priority) => {
     const addFetch = async (fnCallback) => {
-      const response = await fetch("http://localhost:8888/api/v1/task", {
-        method: "post",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          task,
-          dueDate,
-          priority,
-          isDone: false,
-        }),
-      });
-
-      const json = await response.json();
-      if (json.status === 201) {
+      try {
+        const json = await addTask({ task, dueDate, priority });
         fnCallback(json.body.taskId);
+      } catch (e) {
+        alert(e.message || "task 등록 실패");
       }
     };
 
@@ -86,19 +87,11 @@ function App() {
 
   const doneTodoItemHandler = () => {
     const doneFetch = async (fnCallback) => {
-      const response = await fetch(
-        `http://localhost:8888/api/v1/task/${doneConfirmRef.todoId}`,
-        {
-          method: "put",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-
-      const json = await response.json();
-      if (json.status === 200) {
+      try {
+        const json = await doneTask(doneConfirmRef.todoId);
         fnCallback(json.body.taskId);
+      } catch (e) {
+        alert(e.message || "task 완료 실패");
       }
     };
 
@@ -137,16 +130,11 @@ function App() {
 
   const allDoneOkHandler = () => {
     const allDoneFetch = async (fnCallback) => {
-      const response = await fetch("http://localhost:8888/api/v1/task", {
-        method: "put",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      const json = await response.json();
-      if (json.status === 200) {
+      try {
+        await allDoneTasks();
         fnCallback();
+      } catch (e) {
+        alert(e.message || "task 완료 실패");
       }
     };
 

@@ -1,4 +1,11 @@
-import { useCallback, useReducer, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import TaskAppender from "./Components/TaskAppender";
 import TaskList from "./Components/TaskList";
 import Confirm from "./Components/modal/Confirm";
@@ -18,10 +25,26 @@ function App() {
 
   const [todoLists, todoDispatcher] = useReducer(taskReducers, []);
 
-  const taskCount = {
-    done: todoLists.filter((item) => item.done).length,
-    process: todoLists.filter((item) => !item.done).length,
+  const [isLoading, setIsLoading] = useState(true);
+  const taskFetch = async () => {
+    setIsLoading(true);
+
+    const response = await fetch("http://localhost:8888/api/v1/task");
+    const json = await response.json();
+    setIsLoading(false);
+    todoDispatcher({ type: actionType.init, payload: json.body });
   };
+
+  useEffect(() => {
+    taskFetch();
+  }, []);
+
+  const taskCount = useMemo(() => {
+    return {
+      done: todoLists.filter((item) => item.done).length,
+      process: todoLists.filter((item) => !item.done).length,
+    };
+  }, [todoLists]);
 
   const addNewTodoHandler = useCallback((task, dueDate, priority) => {
     todoDispatcher({
@@ -85,17 +108,19 @@ function App() {
             taskCount={taskCount}
             onCheckboxClick={doneAllTodoHandler}
           />
-          {todoLists.map((item) => (
-            <TaskList.TaskItem
-              key={item.id}
-              id={item.id}
-              task={item.task}
-              dueDate={item.dueDate}
-              priority={item.priority}
-              done={item.done}
-              onCheckboxClick={doneTodoHandler}
-            />
-          ))}
+          {isLoading && <div>Loading...</div>}
+          {!isLoading &&
+            todoLists.map((item) => (
+              <TaskList.TaskItem
+                key={item.id}
+                id={item.id}
+                task={item.task}
+                dueDate={item.dueDate}
+                priority={item.priority}
+                done={item.done}
+                onCheckboxClick={doneTodoHandler}
+              />
+            ))}
         </TaskList>
         <TaskAppender onButtonClick={addNewTodoHandler} />
       </div>

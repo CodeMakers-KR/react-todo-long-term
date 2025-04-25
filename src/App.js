@@ -1,7 +1,5 @@
 import { useRef, useState } from "react";
 import TaskAppender from "./Components/TaskAppender";
-import TaskHeader from "./Components/TaskHeader";
-import TaskItem from "./Components/TaskItem";
 import TaskList from "./Components/TaskList";
 import Confirm from "./Components/modal/Confirm";
 import Alert from "./Components/modal/Modal";
@@ -114,9 +112,9 @@ function App() {
       <div className="wrapper">
         <header>React Todo</header>
         <TaskList>
-          <TaskHeader onCheckboxClick={doneAllTodoHandler} />
+          <TaskList.TaskHeader onCheckboxClick={doneAllTodoHandler} />
           {todoLists.map((item) => (
-            <TaskItem
+            <TaskList.TaskItem
               key={item.id}
               id={item.id}
               task={item.task}

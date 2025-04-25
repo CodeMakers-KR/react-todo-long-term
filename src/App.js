@@ -47,9 +47,31 @@ function App() {
   }, [todoLists]);
 
   const addNewTodoHandler = useCallback((task, dueDate, priority) => {
-    todoDispatcher({
-      type: actionType.add,
-      payload: { task, dueDate, priority },
+    const addFetch = async (fnCallback) => {
+      const response = await fetch("http://localhost:8888/api/v1/task", {
+        method: "post",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          task,
+          dueDate,
+          priority,
+          isDone: false,
+        }),
+      });
+
+      const json = await response.json();
+      if (json.status === 201) {
+        fnCallback(json.body.taskId);
+      }
+    };
+
+    addFetch((taskId) => {
+      todoDispatcher({
+        type: actionType.add,
+        payload: { taskId, task, dueDate, priority },
+      });
     });
   }, []);
 
@@ -63,11 +85,30 @@ function App() {
   };
 
   const doneTodoItemHandler = () => {
-    todoDispatcher({
-      type: actionType.done,
-      payload: { id: doneConfirmRef.todoId },
+    const doneFetch = async (fnCallback) => {
+      const response = await fetch(
+        `http://localhost:8888/api/v1/task/${doneConfirmRef.todoId}`,
+        {
+          method: "put",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      const json = await response.json();
+      if (json.status === 200) {
+        fnCallback(json.body.taskId);
+      }
+    };
+
+    doneFetch(() => {
+      todoDispatcher({
+        type: actionType.done,
+        payload: { id: doneConfirmRef.todoId },
+      });
+      doneConfirmRef.current.close();
     });
-    doneConfirmRef.current.close();
   };
 
   const doneAllTodoHandler = useCallback(
@@ -95,8 +136,24 @@ function App() {
   );
 
   const allDoneOkHandler = () => {
-    todoDispatcher({ type: actionType.allDone, payload: {} });
-    allDoneConfirmRef.current.close();
+    const allDoneFetch = async (fnCallback) => {
+      const response = await fetch("http://localhost:8888/api/v1/task", {
+        method: "put",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      const json = await response.json();
+      if (json.status === 200) {
+        fnCallback();
+      }
+    };
+
+    allDoneFetch(() => {
+      todoDispatcher({ type: actionType.allDone, payload: {} });
+      allDoneConfirmRef.current.close();
+    });
   };
 
   return (

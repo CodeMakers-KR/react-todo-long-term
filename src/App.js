@@ -66,7 +66,7 @@ function App() {
   return (
     <>
       <div className="wrapper">
-        <header>React Todo</header>
+        <header>React Todo Azure</header>
         <TaskList>
           <TaskList.TaskHeader onCheckboxClick={doneAllTodoHandler} />
           {todoLists.map((item) => (
